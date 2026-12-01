@@ -163,9 +163,7 @@ export default function HomePage() {
         <s-table-body>{rows.map((row, i) => <s-table-row key={i}><s-table-cell>{row.email}</s-table-cell><s-table-cell>{row.customerStatus}</s-table-cell><s-table-cell>{row.amount} {currency}</s-table-cell><s-table-cell>{row.status}</s-table-cell></s-table-row>)}</s-table-body></s-table>
       <s-banner tone="critical">
         <s-stack direction="block">
-          <s-paragraph>确认前请核对</s-paragraph>
-          <s-paragraph>请核对名单、每人金额和总额。确认后将逐条创建缺失客户和礼品卡，并自动请求发送邮件；邮件可能重复发送，请先确认店铺是否已有其他自动发送流程。</s-paragraph>
-          <s-paragraph>处理中不要刷新或关闭页面；中断后先核对后台和邮件记录，不要直接重试整批。</s-paragraph>
+          <s-paragraph>确认后将逐条创建缺失客户和礼品卡，并自动请求发送邮件；</s-paragraph>
         </s-stack>
       </s-banner>
       <s-stack direction="inline" gap="small">
