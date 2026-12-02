@@ -1,11 +1,6 @@
 import {useState, useRef} from 'preact/hooks';
+import {findCustomerByEmail} from './customerLookup.js';
 
-const CUSTOMER_QUERY = `query FindCustomer($query: String!) {
-  customers(first: 10, query: $query) {
-    nodes { id email }
-    pageInfo { hasNextPage }
-  }
-}`;
 const SHOP_QUERY = `query ShopCurrency { shop { currencyCode } }`;
 const CREATE_CUSTOMER = `mutation CreateCustomer($input: CustomerInput!) {
   customerCreate(input: $input) { customer { id } userErrors { field message } }
@@ -37,7 +32,7 @@ async function call(query, variables = {}) {
   return result.data;
 }
 
-export default function HomePage() {
+export default function HomePage({onOpenCustomerCheck}) {
   const [inputs, setInputs] = useState({'50.00': '', '100.00': ''});
   const [amount, setAmount] = useState('');
   const input = inputs[amount] || '';
@@ -64,12 +59,8 @@ export default function HomePage() {
       for (const row of next) {
         row.status = '正在检查客户'; update(next);
         try {
-          const data = await call(CUSTOMER_QUERY, {query: `email:"${row.email}"`});
-          const customers = data.customers;
-          if (!customers || customers.pageInfo.hasNextPage) throw new Error('匹配结果过多，请人工检查');
-          const matched = customers.nodes.filter(item => item.email?.toLowerCase() === row.email.toLowerCase());
-          if (matched.length > 1) throw new Error('匹配到多个客户，请在 Shopify 客户中检查');
-          row.customerId = matched[0]?.id;
+          const customer = await findCustomerByEmail(row.email);
+          row.customerId = customer?.id;
           row.customerMissing = !row.customerId;
           row.customerStatus = row.customerId ? '已有客户' : '未找到客户';
           row.status = row.customerId ? '客户已匹配' : '等待创建客户';
@@ -129,6 +120,9 @@ export default function HomePage() {
   }
 
   return <s-page heading="批量礼品卡">
+    <s-section>
+      <s-button disabled={busy} onClick={onOpenCustomerCheck}>检查客户名单</s-button>
+    </s-section>
     <s-section heading="第一步：选择金额并输入名单">
       <s-paragraph>选择本批次每张礼品卡的金额，所有客户使用相同金额。</s-paragraph>
       <s-stack direction="inline" gap="small">
