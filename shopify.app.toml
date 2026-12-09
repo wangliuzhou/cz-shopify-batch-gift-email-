@@ -1,6 +1,6 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
-client_id = "b3552f7878295a36d4fbb470b2e8a2a0"
+client_id = "b4a7c4fadfcd82b4dd9df10b1ebfc8cd"
 name = "gift-email"
 application_url = "https://shopify.dev/apps/default-app-home"
 embedded = true
