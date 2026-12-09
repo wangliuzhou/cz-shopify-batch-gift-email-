@@ -1,4 +1,5 @@
 import {useRef, useState} from 'preact/hooks';
+import {errorMessage} from '../errorMessage.js';
 import {expiryInOneYear} from './giftCardExpiry.js';
 
 const SHOP_QUERY = `query ExpiryShop { shop { name myshopifyDomain ianaTimezone } }`;
@@ -25,7 +26,7 @@ async function call(query, variables = {}) {
   return result.data;
 }
 
-export default function GiftCardExpiryPage({onBack}) {
+export default function GiftCardExpiryPage({active}) {
   const [shop, setShop] = useState(null);
   const [targetDate, setTargetDate] = useState('');
   const [rows, setRows] = useState([]);
@@ -69,7 +70,7 @@ export default function GiftCardExpiryPage({onBack}) {
       setMessage(`已读取 ${next.length} 张激活的礼品卡。`);
     } catch (error) {
       setRows([]);
-      setMessage(`读取失败：${error.message}`);
+      setMessage(`读取失败：${errorMessage(error)}`);
     } finally {
       locked.current = false; setBusy(false);
     }
@@ -124,7 +125,7 @@ export default function GiftCardExpiryPage({onBack}) {
       setMessage('处理完成，请查看各礼品卡的状态。');
     } catch (error) {
       const current = next.find(row => row.status === '正在检查' || row.status === '正在更新');
-      if (current) current.status = `处理结果待核查：${error.message}`;
+      if (current) current.status = `处理结果待核查：${errorMessage(error)}`;
       update();
       setMessage('处理已停止，请核查当前礼品卡和剩余记录，再重新读取。');
     } finally {
@@ -132,11 +133,11 @@ export default function GiftCardExpiryPage({onBack}) {
     }
   }
 
+  if (!active) return null;
   const shortened = rows.filter(row => !row.expiresOn || row.expiresOn > targetDate).length;
-  return <s-page heading="调整礼品卡有效期">
-    <s-section>
-      <s-button disabled={busy} onClick={onBack}>返回批量礼品卡</s-button>
-      <s-paragraph>读取店铺中所有激活的礼品卡，并将有效期调整为店铺当天起一年。</s-paragraph>
+  return <s-page heading="礼品卡有效期">
+    <s-section heading="将目标礼品卡有效期设置为一年后到期">
+      <s-paragraph>先读取已激活的礼品卡，核对清单后可将到期日统一调整为店铺当天起一年。</s-paragraph>
       <s-button variant="primary" disabled={busy} onClick={loadCards}>{busy && !shop ? '正在读取…' : '读取激活的礼品卡'}</s-button>
       {message && <s-paragraph>{message}</s-paragraph>}
     </s-section>

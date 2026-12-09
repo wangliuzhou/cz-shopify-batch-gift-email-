@@ -4,9 +4,10 @@
   "version": "1.0.0",
   "license": "UNLICENSED",
   "dependencies": {
+    "@preact/signals": "^2.3.x",
+    "@shopify/ui-extensions": "~2026.10.0",
     "preact": "^10.10.x",
     "preact-iso": "^2.9.1",
-    "@preact/signals": "^2.3.x",
-    "@shopify/ui-extensions": "~2026.10.0"
+    "write-excel-file": "^4.1.9"
   }
 }

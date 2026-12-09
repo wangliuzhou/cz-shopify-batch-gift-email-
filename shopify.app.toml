@@ -1,7 +1,7 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
 client_id = "b4a7c4fadfcd82b4dd9df10b1ebfc8cd"
-name = "gift-email"
+name = "nestwork-app"
 application_url = "https://shopify.dev/apps/default-app-home"
 embedded = true
 
@@ -17,7 +17,7 @@ embedded_app_direct_api_access = true
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "write_gift_cards,read_customers,write_customers"
+scopes = "write_gift_cards,read_customers,write_customers,read_orders"
 
 [auth]
 redirect_urls = [ "https://shopify.dev/apps/default-app-home/api/auth" ]

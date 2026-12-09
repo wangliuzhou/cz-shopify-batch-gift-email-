@@ -1,5 +1,5 @@
 {
-  "name": "gift-email",
+  "name": "nestwork-app",
   "version": "1.0.0",
   "license": "UNLICENSED",
   "workspaces": [
@@ -13,7 +13,9 @@
     "generate": "shopify app generate",
     "deploy": "shopify app deploy"
   },
-  "dependencies": {},
+  "dependencies": {
+    "exceljs": "^4.4.0"
+  },
   "trustedDependencies": [
     "@shopify/plugin-cloudflare"
   ],
