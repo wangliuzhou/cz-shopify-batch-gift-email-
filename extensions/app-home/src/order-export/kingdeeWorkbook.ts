@@ -46,15 +46,17 @@ export class KingdeeWorkbook {
 
   private addLine(header: Cells, material: {code: string; name: string} | undefined,
     quantity: number, price: number | string | undefined, deliveryDate: string, note?: string) {
-    const line = this.rows.length + 1;
-    const row = line + 2;
+    const lineIndex = this.rows.length;
+    const row = lineIndex + 3;
     if (row > 1048576) throw new Error('金蝶明细超过 Excel 行数上限，请缩小导出范围。');
     const org = sales[this.sale].orgCode;
-    const values: Cells = [...header, ['DH', line], ['DJ', '标准产品'], ['DQ', material?.code], ['DR', material?.name],
+    const gift = price == null ? undefined : Number(price) === 0 ? 'TRUE' : 'FALSE';
+    const values: Cells = [...header, ['DH', 154000 + lineIndex], ['DJ', '标准产品'], ['DQ', material?.code], ['DR', material?.name],
       ['DW', 'Pcs'], ['DX', 'Pcs'], ['EC', quantity], ['ED', quantity], ['EE', 'Pcs'], ['EF', 'Pcs'],
-      ['EH', price], ['EV', deliveryDate], ['EW', org], ['EY', org], ['FA', org],
+      ['EH', price], ['EI', gift], ['EV', deliveryDate], ['EW', org], ['EY', org], ['FA', org],
       ['FC', '业务组织'], ['FD', org], ['FT', note], ['FU', '弱预留'], ['FZ', quantity],
-      ['GA', 'Pcs'], ['GC', quantity], ['GD', quantity], ['GJ', '销售单位']];
+      ['GA', 'Pcs'], ['GC', quantity], ['GD', quantity], ['GJ', '销售单位'],
+      ['GP', 'FALSE'], ['GV', 'FALSE']];
     this.rows.push(`<row r="${row}">${values.map(([key, value]) => cell(key, row, value)).join('')}</row>`);
   }
 
@@ -64,7 +66,7 @@ export class KingdeeWorkbook {
     const freight = isSecond ? shopifyUsdPrice(order.currentShippingPriceSet) : undefined;
     const includeFreight = isSecond && freight !== 0;
     if (!order.lineItems.length && !includeFreight) return;
-    const head = ++this.heads;
+    const orderIndex = this.heads++;
     const totalQuantity = order.lineItems.reduce((sum, item) => sum + item.quantity, 0);
     const address = order.shippingAddress;
     const phone = address?.phone?.trim() || order.phone?.trim();
@@ -79,14 +81,17 @@ export class KingdeeWorkbook {
       ['H', country?.code], ['I', country?.name], ['J', terms.customerCode], ['L', terms.customerCode], ['M', terms.customerName],
       ['R', '102'],
       ['T', 'BMCJ002.01.03.02'], ['U', '数字营销'], ['X', '00648_GW0323_335713'], ['Y', '杜幸'],
-      ['AA', terms.customerCode], ['AE', terms.customerCode], ['AM', order.note], ['AP', shippingAddress], ['AS', recipient], ['AT', order.name],
-      ['BA', country?.code], ['BB', country?.name], ['BR', phone],
+      ['AA', terms.customerCode], ['AE', terms.customerCode], ['AL', 'FALSE'],
+      ['AM', order.note], ['AP', shippingAddress], ['AS', recipient], ['AT', order.name],
+      ['AV', 'FALSE'], ['BA', country?.code], ['BB', country?.name],
+      ['BC', isSecond ? undefined : 'TRUE'], ['BE', 'FALSE'], ['BR', phone],
       ['BS', address?.zip], ['BW', order.email],
     ];
     // The finance record belongs to the order and is written once.
     const firstLine: Cells = [
-      ['A', head], ...basicInfo, ['CD', head],
+      ['A', 200201 + orderIndex], ...basicInfo, ['CD', 129100 + orderIndex],
       ['CE', 'PRE007'], ['CF', '美元'], ['CG', '001'], ['CH', '预收100%'],
+      ['CI', 'TRUE'], ['CL', 'TRUE'], ['CU', 'FALSE'],
     ];
     for (const [index, item] of order.lineItems.entries()) {
       const material = materialsBySku.get(item.sku?.trim() ?? '');
