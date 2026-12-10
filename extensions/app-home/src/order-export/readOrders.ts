@@ -18,6 +18,7 @@ export interface OrderItem extends Entity {
 }
 export interface OrderAddress {
   formatted: string[];
+  phone: string | null; zip: string | null;
   name: string | null; firstName: string | null; lastName: string | null;
   countryCodeV2: string | null; country: string | null;
   city: string | null; province: string | null; provinceCode: string | null;
@@ -30,7 +31,7 @@ export interface ExportOrder extends Entity {
 }
 
 export type KingdeeItem = Pick<OrderItem, 'sku' | 'title' | 'quantity' | 'originalUnitPriceSet' | 'originalTotalSet' | 'discountedUnitPriceAfterAllDiscountsSet'>;
-export type KingdeeOrder = Pick<ExportOrder, 'id' | 'name' | 'note' | 'email' | 'shippingAddress' | 'currentShippingPriceSet'> & {lineItems: KingdeeItem[]};
+export type KingdeeOrder = Pick<ExportOrder, 'id' | 'name' | 'note' | 'email' | 'phone' | 'shippingAddress' | 'currentShippingPriceSet'> & {lineItems: KingdeeItem[]};
 
 type QueryApi = Pick<Api, 'query'>;
 type QueryError = {message:string; path?: (string | number)[]; extensions?: {code?:string}};

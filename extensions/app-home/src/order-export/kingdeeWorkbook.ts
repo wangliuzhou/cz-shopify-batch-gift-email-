@@ -10,11 +10,11 @@ const materialsBySku = new Map(Object.entries(catalog));
 const sales = {
   first: {
     billType: 'XSDD07_SYS', billName: '分销购销订单', suffix: '.',
-    orgCode: '101', orgName: '深圳市巢匠科技有限公司', customerCode: 'IN101014', customerName: '香港大象机器人有限公司',
+    orgCode: '101', orgName: '深圳市巢匠科技有限公司', customerCode: 'IN101014', customerName: '香港大象機器人有限公司',
   },
   second: {
     billType: 'XSDD04', billName: '海外C端销售订单', suffix: '',
-    orgCode: '102', orgName: '香港大象机器人有限公司', customerCode: 'MCSF003', customerName: '巢匠 Shopify',
+    orgCode: '102', orgName: '香港大象機器人有限公司', customerCode: 'MCSF003', customerName: '巢匠 Shopify',
   },
 };
 type Cells = [string, string | number | null | undefined][];
@@ -36,6 +36,7 @@ export class KingdeeWorkbook {
   private heads = 0;
   unmappedMaterialRows = 0;
   unmappedCountryOrders = 0;
+  missingPhoneOrders = 0;
   missingUsdPriceRows = 0;
   private sale: keyof typeof sales;
 
@@ -44,12 +45,16 @@ export class KingdeeWorkbook {
   }
 
   private addLine(header: Cells, material: {code: string; name: string} | undefined,
-    quantity: number, price: number | string | undefined, note?: string) {
+    quantity: number, price: number | string | undefined, deliveryDate: string, note?: string) {
     const line = this.rows.length + 1;
     const row = line + 2;
     if (row > 1048576) throw new Error('金蝶明细超过 Excel 行数上限，请缩小导出范围。');
-    const values: Cells = [...header, ['DH', line], ['DQ', material?.code], ['DR', material?.name],
-      ['DW', 'Pcs'], ['DX', 'Pcs'], ['EC', quantity], ['EE', 'Pcs'], ['EF', 'Pcs'], ['EG', price], ['FT', note]];
+    const org = sales[this.sale].orgCode;
+    const values: Cells = [...header, ['DH', line], ['DJ', '标准产品'], ['DQ', material?.code], ['DR', material?.name],
+      ['DW', 'Pcs'], ['DX', 'Pcs'], ['EC', quantity], ['ED', quantity], ['EE', 'Pcs'], ['EF', 'Pcs'],
+      ['EH', price], ['EV', deliveryDate], ['EW', org], ['EY', org], ['FA', org],
+      ['FC', '业务组织'], ['FD', org], ['FT', note], ['FU', '弱预留'], ['FZ', quantity],
+      ['GA', 'Pcs'], ['GC', quantity], ['GD', quantity], ['GJ', '销售单位']];
     this.rows.push(`<row r="${row}">${values.map(([key, value]) => cell(key, row, value)).join('')}</row>`);
   }
 
@@ -62,6 +67,8 @@ export class KingdeeWorkbook {
     const head = ++this.heads;
     const totalQuantity = order.lineItems.reduce((sum, item) => sum + item.quantity, 0);
     const address = order.shippingAddress;
+    const phone = address?.phone?.trim() || order.phone?.trim();
+    if (!phone) this.missingPhoneOrders++;
     const shippingAddress = address?.formatted.join(' ');
     const recipient = address?.name || [address?.firstName, address?.lastName].filter(Boolean).join(' ');
     const country = kingdeeCountry(address);
@@ -69,10 +76,12 @@ export class KingdeeWorkbook {
     const basicInfo: Cells = [
       ['B', terms.billType], ['C', terms.billName], ['D', order.name + terms.suffix],
       ['E', exportDate], ['F', terms.orgCode], ['G', terms.orgName],
-      ['H', country?.code], ['I', country?.name], ['L', terms.customerCode], ['M', terms.customerName],
+      ['H', country?.code], ['I', country?.name], ['J', terms.customerCode], ['L', terms.customerCode], ['M', terms.customerName],
+      ['R', '102'],
       ['T', 'BMCJ002.01.03.02'], ['U', '数字营销'], ['X', '00648_GW0323_335713'], ['Y', '杜幸'],
-      ['AM', order.note], ['AP', shippingAddress], ['AS', recipient], ['AT', order.name],
-      ['BA', country?.code], ['BB', country?.name], ['BW', order.email],
+      ['AA', terms.customerCode], ['AE', terms.customerCode], ['AM', order.note], ['AP', shippingAddress], ['AS', recipient], ['AT', order.name],
+      ['BA', country?.code], ['BB', country?.name], ['BR', phone],
+      ['BS', address?.zip], ['BW', order.email],
     ];
     // The finance record belongs to the order and is written once.
     const firstLine: Cells = [
@@ -86,11 +95,11 @@ export class KingdeeWorkbook {
         : kingdeeUnitPrice(item, totalQuantity === 1 && item.quantity === 1, order.currentShippingPriceSet);
       if (price == null) this.missingUsdPriceRows++;
       const note = [item.sku && 'SKU: ' + item.sku, item.title].filter(Boolean).join(' · ');
-      this.addLine(index === 0 ? firstLine : basicInfo, material, item.quantity, price, note);
+      this.addLine(index === 0 ? firstLine : [], material, item.quantity, price, exportDate, note);
     }
     if (includeFreight) {
       if (freight == null) this.missingUsdPriceRows++;
-      this.addLine(order.lineItems.length ? basicInfo : firstLine, {code: '800001', name: '运费'}, 1, freight);
+      this.addLine(order.lineItems.length ? [] : firstLine, {code: '800001', name: '运费'}, 1, freight, exportDate);
     }
   }
 

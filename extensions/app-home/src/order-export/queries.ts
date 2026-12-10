@@ -89,8 +89,8 @@ export const kingdeeOrders = `query KingdeeOrders($after: String, $filter: Strin
   shop { ianaTimezone }
   orders(first: 10, after: $after, sortKey: CREATED_AT, query: $filter) {
     nodes {
-      id name note email
-      shippingAddress { formatted name firstName lastName countryCodeV2 country city province provinceCode }
+      id name note email phone
+      shippingAddress { formatted name firstName lastName countryCodeV2 country city province provinceCode phone zip }
       currentShippingPriceSet ${money}
       ${connection(kingdeeItems, 'first: 5')}
     }

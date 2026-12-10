@@ -52,8 +52,8 @@ export async function generateKingdeeExcel(api: ExportApi, filter = '', onProgre
   for await (const {order, timeZone} of readKingdeeOrders(api, filter, started)) {
     rowCount += order.lineItems.length;
     checkRowCount(rowCount);
-    exportDate ??= new Intl.DateTimeFormat('sv-SE', {
-      timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+    exportDate ??= new Intl.DateTimeFormat('zh-CN', {
+      timeZone, year: 'numeric', month: 'numeric', day: 'numeric',
     }).format(new Date(started));
     firstSale.add(order, exportDate);
     secondSale.add(order, exportDate);
@@ -64,6 +64,7 @@ export async function generateKingdeeExcel(api: ExportApi, filter = '', onProgre
   const stamp = fileStamp(started);
   return {orderCount, rowCount, unmappedMaterialRows:firstSale.unmappedMaterialRows,
     unmappedCountryOrders:Math.max(firstSale.unmappedCountryOrders, secondSale.unmappedCountryOrders),
+    missingPhoneOrders:Math.max(firstSale.missingPhoneOrders, secondSale.missingPhoneOrders),
     missingUsdPriceRows:firstSale.missingUsdPriceRows,
     secondMissingUsdPriceRows:secondSale.missingUsdPriceRows,
     kingdee:download(firstSale.bytes(), '第一笔-深圳巢匠到香港大象-' + stamp + '.xlsx'),

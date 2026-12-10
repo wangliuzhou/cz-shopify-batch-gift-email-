@@ -100,6 +100,7 @@ export default function OrderExportPage({active}) {
         <s-button href={file.kingdeeSecond.href} download={file.kingdeeSecond.filename}>第二笔：香港大象 → 巢匠 Shopify</s-button>
         {file.unmappedMaterialRows > 0 && <s-paragraph>有 {file.unmappedMaterialRows} 行未匹配到金蝶物料，请按分录备注核对并补填物料编码和名称。</s-paragraph>}
         {file.unmappedCountryOrders > 0 && <s-paragraph>有 {file.unmappedCountryOrders} 笔订单的收货国家未能匹配，请补填金蝶模板中的「国家」和「国家204」。</s-paragraph>}
+        {file.missingPhoneOrders > 0 && <s-paragraph>有 {file.missingPhoneOrders} 笔订单缺少电话，请在导入前补填 BR 列。</s-paragraph>}
         {file.missingUsdPriceRows > 0 && <s-paragraph>第一笔有 {file.missingUsdPriceRows} 行缺少计算所需的美元商品金额或运费，请补填单价。</s-paragraph>}
         {file.secondMissingUsdPriceRows > 0 && <s-paragraph>第二笔有 {file.secondMissingUsdPriceRows} 行缺少美元金额，请补填对应商品或运费的单价。</s-paragraph>}
       </s-stack>
