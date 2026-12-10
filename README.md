@@ -4,6 +4,38 @@ This is a template for building a [Shopify app](https://shopify.dev/docs/apps/ge
 
 Rather than cloning this repo, follow the [Quick Start steps](#quick-start) below.
 
+## 订单导出数据库
+
+在项目根目录运行以下命令。本地和单机部署共用 `compose.yaml`，每个环境使用独立的密码和数据卷。
+
+首次启动空数据库时，先准备两个密码文件。已有环境使用原来的密码文件。
+
+```sh
+install -d -m 700 .secrets
+(
+  set -eC
+  umask 077
+  for role in app root; do
+    file=".secrets/mysql_${role}_password"
+    if [ ! -e "$file" ]; then
+      openssl rand -hex 32 > "$file"
+      chmod 444 "$file"
+    fi
+  done
+)
+```
+
+启动 MySQL 并检查状态：
+
+```sh
+docker compose up -d --wait mysql
+docker compose ps mysql
+```
+
+首次启动时，MySQL 镜像会创建 `nestwork_app` 库和同名应用账号，并执行 `database/init.sql` 创建订单记录表。应用账号可查询和插入订单记录。同一 Compose 项目里的后端连接 `mysql:3306`，应用密码来自 `mysql_app_password`。数据库端口仅在容器网络内使用。
+
+`mysql_data` 卷保留重启前的记录。部署到服务器时应单独备份数据库，并妥善保存该环境的密码文件。
+
 ## Quick start
 
 ### Prerequisites
