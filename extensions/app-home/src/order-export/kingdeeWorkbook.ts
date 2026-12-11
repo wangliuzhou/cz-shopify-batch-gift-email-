@@ -93,7 +93,7 @@ export class KingdeeWorkbook {
     const firstLine: Cells = [
       ['A', 200201 + orderIndex], ...basicInfo, ['CD', 129100 + orderIndex],
       ['CE', 'PRE007'], ['CF', '美元'], ['CG', '001'], ['CH', '预收100%'],
-      ['CI', 'TRUE'], ['CL', 'TRUE'], ['CU', 'FALSE'],
+      ['CI', 'TRUE'], ['CL', 'TRUE'], ['CQ', 'HLTX01_SYS'], ['CU', 'FALSE'],
     ];
     for (const [index, item] of order.lineItems.entries()) {
       const material = this.materialsBySku.get(item.sku?.trim() ?? '');
