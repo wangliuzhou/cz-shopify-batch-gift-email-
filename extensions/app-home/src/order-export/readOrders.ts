@@ -42,7 +42,7 @@ class ShopifyQueryError extends Error {
     this.errors = errors;
   }
 }
-async function request<T>(api: QueryApi, query: string, variables: Record<string, unknown>): Promise<T> {
+export async function request<T>(api: QueryApi, query: string, variables: Record<string, unknown>): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     const result = await api.query<T>(query, {variables, version:'2026-10'});
     const errors = result.errors || [];
@@ -51,7 +51,7 @@ async function request<T>(api: QueryApi, query: string, variables: Record<string
       continue;
     }
     if (errors.length) throw new ShopifyQueryError(errors);
-    if (!result.data) throw new Error('Shopify 没有返回订单数据。');
+    if (!result.data) throw new Error('Shopify 没有返回数据。');
     const ext = (result as {extensions?: {search?: {warnings?: {message:string}[]}[]}}).extensions;
     const warnings = ext?.search?.flatMap(entry => entry.warnings || []);
     if (warnings?.length) throw new Error('请检查筛选条件：' + warnings.map(w => w.message).join('；'));
@@ -79,7 +79,7 @@ async function readRelated(api: QueryApi, order: Entity, denied: Set<string>) {
     }
   }
 }
-function cursor<T>(page: Page<T>, previous: string | null) {
+export function cursor<T>(page: Page<T>, previous: string | null) {
   if (!page?.pageInfo || !Array.isArray(page.nodes)) throw new Error('分页数据不完整。');
   if (!page.pageInfo.hasNextPage) return null;
   const next = page.pageInfo.endCursor;

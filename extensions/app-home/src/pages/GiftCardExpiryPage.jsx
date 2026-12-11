@@ -135,7 +135,7 @@ export default function GiftCardExpiryPage({active}) {
 
   if (!active) return null;
   const shortened = rows.filter(row => !row.expiresOn || row.expiresOn > targetDate).length;
-  return <s-page heading="礼品卡有效期">
+  return <>
     <s-section heading="将目标礼品卡有效期设置为一年后到期">
       <s-paragraph>先读取已激活的礼品卡，核对清单后可将到期日统一调整为店铺当天起一年。</s-paragraph>
       <s-button variant="primary" disabled={busy} onClick={loadCards}>{busy && !shop ? '正在读取…' : '读取激活的礼品卡'}</s-button>
@@ -152,5 +152,5 @@ export default function GiftCardExpiryPage({active}) {
         </s-table-row>)}</s-table-body>
       </s-table>
     </s-section>}
-  </s-page>;
+  </>;
 }

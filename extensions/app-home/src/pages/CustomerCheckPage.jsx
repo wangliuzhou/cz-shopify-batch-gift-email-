@@ -52,7 +52,7 @@ export default function CustomerCheckPage({active}) {
 
   if (!active) return null;
   const missingEmails = rows.filter(row => row.status === '未找到').map(row => row.email);
-  return <s-page heading="检查客户名单">
+  return <>
     <s-section heading="待检查名单">
       <s-text-area label="客户邮箱" details="每行一个邮箱，用于查找店铺中已有的客户。" rows={8} value={input} disabled={busy}
         placeholder={'example@example.com\nother@example.com'}
@@ -84,5 +84,5 @@ export default function CustomerCheckPage({active}) {
           rows={Math.max(4, Math.min(15, missingEmails.length))} readOnly value={missingEmails.join('\n')} />
       </s-stack>}
     </s-section>}
-  </s-page>;
+  </>;
 }

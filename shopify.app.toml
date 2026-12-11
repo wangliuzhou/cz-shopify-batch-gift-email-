@@ -39,5 +39,25 @@ required = true
 name = "Show on FAQ page"
 type = "boolean"
 
+[metaobjects.app.material_mapping]
+name = "金蝶物料映射"
+display_name_field = "sku"
+access.admin = "merchant_read_write"
+
+[metaobjects.app.material_mapping.fields.sku]
+name = "Shopify SKU"
+type = "single_line_text_field"
+required = true
+
+[metaobjects.app.material_mapping.fields.material_code]
+name = "金蝶物料编码"
+type = "single_line_text_field"
+required = true
+
+[metaobjects.app.material_mapping.fields.material_name]
+name = "金蝶物料名称"
+type = "single_line_text_field"
+required = true
+
 [sidekick]
 extensions_summary = "Read FAQ entries stored in the app"

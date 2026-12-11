@@ -146,7 +146,7 @@ export default function GiftCardIssuePage({active}) {
 
   if (!active) return null;
   const rows = batch?.rows || [];
-  return <s-page heading="批量发放礼品卡">
+  return <>
     <s-section heading="发放名单">
       <s-choice-list label="每人金额" name="gift-card-amount" values={amount ? [amount] : []}
         disabled={phase !== 'input' || busy} details="两个面额各自保留一份名单，本次仅处理选中面额。"
@@ -171,5 +171,5 @@ export default function GiftCardIssuePage({active}) {
         {['stopped', 'done'].includes(phase) && <s-button disabled={busy} onClick={reset}>清空当前批次并继续</s-button>}
        </s-stack>
     </s-section>}
-  </s-page>;
+  </>;
 }

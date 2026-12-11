@@ -13,6 +13,18 @@ declare module './src/pages/HomePage.jsx' {
 }
 
 //@ts-ignore
+declare module './src/pages/GiftCardsPage.jsx' {
+  const shopify: import('@shopify/ui-extensions/admin.app.home.render').Api;
+  const globalThis: { shopify: typeof shopify };
+}
+
+//@ts-ignore
+declare module './src/pages/OrderExportPage.jsx' {
+  const shopify: import('@shopify/ui-extensions/admin.app.home.render').Api;
+  const globalThis: { shopify: typeof shopify };
+}
+
+//@ts-ignore
 declare module './src/pages/GiftCardIssuePage.jsx' {
   const shopify: import('@shopify/ui-extensions/admin.app.home.render').Api;
   const globalThis: { shopify: typeof shopify };
@@ -31,7 +43,7 @@ declare module './src/pages/GiftCardExpiryPage.jsx' {
 }
 
 //@ts-ignore
-declare module './src/pages/OrderExportPage.jsx' {
+declare module './src/pages/PageTabs.jsx' {
   const shopify: import('@shopify/ui-extensions/admin.app.home.render').Api;
   const globalThis: { shopify: typeof shopify };
 }
@@ -73,6 +85,12 @@ declare module './src/order-export/filters.ts' {
 }
 
 //@ts-ignore
+declare module './src/pages/MaterialMappingsPage.jsx' {
+  const shopify: import('@shopify/ui-extensions/admin.app.home.render').Api;
+  const globalThis: { shopify: typeof shopify };
+}
+
+//@ts-ignore
 declare module './src/order-export/readOrders.ts' {
   const shopify: import('@shopify/ui-extensions/admin.app.home.render').Api;
   const globalThis: { shopify: typeof shopify };
@@ -91,13 +109,13 @@ declare module './src/order-export/kingdeeWorkbook.ts' {
 }
 
 //@ts-ignore
-declare module './src/order-export/queries.ts' {
+declare module './src/order-export/materialMappings.ts' {
   const shopify: import('@shopify/ui-extensions/admin.app.home.render').Api;
   const globalThis: { shopify: typeof shopify };
 }
 
 //@ts-ignore
-declare module './src/order-export/kingdee-materials.json' {
+declare module './src/order-export/queries.ts' {
   const shopify: import('@shopify/ui-extensions/admin.app.home.render').Api;
   const globalThis: { shopify: typeof shopify };
 }
@@ -122,6 +140,12 @@ declare module './src/order-export/kingdeePrice.ts' {
 
 //@ts-ignore
 declare module './src/order-export/kingdee-countries.json' {
+  const shopify: import('@shopify/ui-extensions/admin.app.home.render').Api;
+  const globalThis: { shopify: typeof shopify };
+}
+
+//@ts-ignore
+declare module './src/order-export/kingdee-materials.json' {
   const shopify: import('@shopify/ui-extensions/admin.app.home.render').Api;
   const globalThis: { shopify: typeof shopify };
 }

@@ -1,12 +1,11 @@
 import {strToU8, zipSync, type Zippable} from 'fflate/browser';
-import catalog from './kingdee-materials.json' with {type:'json'};
+import type {Material} from './materialMappings.ts';
 import template from './kingdee-template.json' with {type:'json'};
 import {kingdeeCountry} from './kingdeeCountry.ts';
 import {kingdeeUnitPrice, shopifyUsdPrice} from './kingdeePrice.ts';
 import type {KingdeeOrder} from './readOrders.ts';
 
 const sheetPath = 'xl/worksheets/sheet2.xml';
-const materialsBySku = new Map(Object.entries(catalog));
 const sales = {
   first: {
     billType: 'XSDD07_SYS', billName: '分销购销订单', suffix: '.',
@@ -40,8 +39,11 @@ export class KingdeeWorkbook {
   missingUsdPriceRows = 0;
   private sale: keyof typeof sales;
 
-  constructor(sale: keyof typeof sales = 'first') {
+  private materialsBySku: ReadonlyMap<string, Material>;
+
+  constructor(sale: keyof typeof sales, materialsBySku: ReadonlyMap<string, Material>) {
     this.sale = sale;
+    this.materialsBySku = materialsBySku;
   }
 
   private addLine(header: Cells, material: {code: string; name: string} | undefined,
@@ -94,7 +96,7 @@ export class KingdeeWorkbook {
       ['CI', 'TRUE'], ['CL', 'TRUE'], ['CU', 'FALSE'],
     ];
     for (const [index, item] of order.lineItems.entries()) {
-      const material = materialsBySku.get(item.sku?.trim() ?? '');
+      const material = this.materialsBySku.get(item.sku?.trim() ?? '');
       if (!material) this.unmappedMaterialRows++;
       const price = isSecond ? shopifyUsdPrice(item.discountedUnitPriceAfterAllDiscountsSet)
         : kingdeeUnitPrice(item, totalQuantity === 1 && item.quantity === 1, order.currentShippingPriceSet);

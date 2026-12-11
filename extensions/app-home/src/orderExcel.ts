@@ -2,6 +2,7 @@ import type {Api} from '@shopify/ui-extensions/admin.app.home.render';
 import {readKingdeeOrders, readOrders} from './order-export/readOrders.ts';
 import {NativeWorkbook} from './order-export/nativeWorkbook.ts';
 import {KingdeeWorkbook} from './order-export/kingdeeWorkbook.ts';
+import {loadMaterialMappings} from './order-export/materialMappings.ts';
 
 function download(bytes: Uint8Array, filename: string) {
   const chunks: string[] = [];
@@ -44,8 +45,9 @@ export async function generateNativeExcel(api: ExportApi, filter = '', onProgres
 
 export async function generateKingdeeExcel(api: ExportApi, filter = '', onProgress?: Progress) {
   const started = new Date().toISOString();
-  const firstSale = new KingdeeWorkbook('first');
-  const secondSale = new KingdeeWorkbook('second');
+  const {materials} = await loadMaterialMappings(api);
+  const firstSale = new KingdeeWorkbook('first', materials);
+  const secondSale = new KingdeeWorkbook('second', materials);
   let exportDate: string | undefined;
   let orderCount = 0;
   let rowCount = 0;

@@ -1,6 +1,5 @@
 export default function HomePage({sections}) {
-  return <s-page heading="nestwork-app" inlineSize="small">
-    <s-stack direction="block" gap="base">
+  return <s-stack direction="block" gap="base">
       <s-heading>欢迎使用</s-heading>
       <s-query-container>
         <s-grid gridTemplateColumns="@container (inline-size > 560px) 1fr 1fr, 1fr" gap="base">
@@ -23,6 +22,5 @@ export default function HomePage({sections}) {
           ))}
         </s-grid>
       </s-query-container>
-    </s-stack>
-  </s-page>;
+  </s-stack>;
 }
